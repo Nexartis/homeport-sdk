@@ -1,0 +1,275 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Nexartis, LLC -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#090b10" />
+		<title>Homeport SDK — Official TypeScript Client (@nexartis/homeport-sdk)</title>
+		<meta
+			name="description"
+			content="Zero-dependency Apache-2.0 TypeScript SDK for Homeport NANDA nodes across Node, Bun, Deno, Cloudflare Workers, and browsers — 7 typed namespaces, retries, circuit breaking, and OpenTelemetry tracing."
+		/>
+		<meta property="og:title" content="Homeport SDK — Zero-Dependency TypeScript Client" />
+		<meta
+			property="og:description"
+			content="Typed TypeScript client for Homeport NANDA nodes. Install @nexartis/homeport-sdk from npm with full TypeDoc reference at homeport-sdk.nexartis.com."
+		/>
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="https://nexartis.github.io/homeport-sdk/" />
+		<link rel="stylesheet" href="./styles.css" />
+	</head>
+	<body>
+		<a class="sr-only" href="#main">Skip to content</a>
+
+		<header class="nav">
+			<div class="container nav__inner">
+				<a class="nav__brand" href="./">
+					<span>@nexartis/homeport-sdk</span>
+				</a>
+
+				<nav class="nav__links" aria-label="Primary">
+					<a href="#install">Install</a>
+					<a href="#namespaces">7 Namespaces</a>
+					<a href="#runtimes">Resilience</a>
+					<a href="https://homeport-sdk.nexartis.com/api/" target="_blank" rel="noopener noreferrer">API Reference ↗</a>
+					<a href="https://nexartis.github.io/homeport/" target="_blank" rel="noopener noreferrer">Homeport Node ↗</a>
+					<a href="https://nexartis.github.io/" target="_blank" rel="noopener noreferrer">Nexartis OSS ↗</a>
+				</nav>
+
+				<a
+					class="btn btn--secondary btn--sm"
+					href="https://github.com/Nexartis/homeport-sdk"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					GitHub ↗
+				</a>
+			</div>
+		</header>
+
+		<main id="main">
+			<section class="hero">
+				<div class="container hero__grid">
+					<div>
+						<div class="meta-row">
+							<span class="badge badge--cyan">Apache-2.0 · Zero Runtime Deps</span>
+							<span class="meta-note">Provenance-Signed on npm</span>
+						</div>
+						<h1 class="hero__title">Zero-dependency TypeScript SDK for Homeport agents.</h1>
+						<p class="hero__lead">
+							Connect Node, Bun, Deno, Cloudflare Workers, and modern browsers to any Homeport NANDA node. Built on platform <code>fetch</code> with seven typed API namespaces, automatic retries, circuit breaking, request deduplication, and OpenTelemetry trace propagation.
+						</p>
+						<div class="hero__ctas">
+							<a class="btn btn--primary" href="#install">Install @nexartis/homeport-sdk</a>
+							<a
+								class="btn btn--secondary"
+								href="https://homeport-sdk.nexartis.com/api/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								API Reference (TypeDoc) ↗
+							</a>
+							<a
+								class="btn btn--secondary"
+								href="https://nexartis.github.io/homeport/"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								Self-Host Homeport ↗
+							</a>
+						</div>
+					</div>
+
+					<div class="hero__media-card">
+						<img
+							src="./assets/homeport-sdk-hero.webp"
+							alt="Homeport SDK modular optical bridge connecting seven typed agent pipelines"
+							width="1600"
+							height="900"
+						/>
+						<div class="hero__media-caption">
+							<span>No .npmrc required · Typed HomeportErrorCode · ESM + CJS</span>
+							<a
+								class="text-link"
+								href="https://www.npmjs.com/package/@nexartis/homeport-sdk"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								npmjs.com ↗
+							</a>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="section" id="install">
+				<div class="container split-2">
+					<div>
+						<h2 class="section__title">Install anywhere in one line</h2>
+						<p class="section__lead">
+							Public, scoped, provenance-signed release on npmjs.com. Zero transitive bloat — runs anywhere standard Web Fetch API is available.
+						</p>
+
+						<div class="tabs" role="tablist" aria-label="Package manager">
+							<button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="pnpm">pnpm</button>
+							<button type="button" class="tab" role="tab" aria-selected="false" data-tab="npm">npm</button>
+							<button type="button" class="tab" role="tab" aria-selected="false" data-tab="bun">bun</button>
+							<button type="button" class="tab" role="tab" aria-selected="false" data-tab="deno">deno</button>
+						</div>
+
+						<div class="code-card">
+							<div class="code-card__head">
+								<span>Install command</span>
+								<button type="button" class="text-btn" data-copy-target="install-cmd">Copy</button>
+							</div>
+							<pre id="install-cmd" data-install-code><code>pnpm add @nexartis/homeport-sdk</code></pre>
+						</div>
+					</div>
+
+					<div class="code-card">
+						<div class="code-card__head">
+							<span>Quickstart · register, search, orchestrate</span>
+							<button type="button" class="text-btn" data-copy-target="sdk-quickstart">Copy</button>
+						</div>
+						<pre id="sdk-quickstart"><code>import { HomeportClient } from '@nexartis/homeport-sdk';
+
+const homeport = new HomeportClient({
+  baseUrl: 'https://homeport.example.com',
+  apiKey: process.env.HOMEPORT_API_KEY
+});
+
+await homeport.agents.register({
+  agent_id: 'my-agent',
+  agent_url: 'https://my-agent.example.com',
+  capabilities: ['text-generation', 'code-review']
+});
+
+const agents = await homeport.agents.search({
+  capabilities: ['text-generation'],
+  min_trust: 0.8
+});</code></pre>
+					</div>
+				</div>
+			</section>
+
+			<section class="section" id="namespaces">
+				<div class="container">
+					<div class="section__head">
+						<div>
+							<h2 class="section__title">Seven strongly-typed namespaces</h2>
+							<p class="section__lead">
+								Every Homeport endpoint maps cleanly onto a cohesive client surface with strict TypeScript types and full TypeDoc reference at <code>homeport-sdk.nexartis.com/api/</code>.
+							</p>
+						</div>
+						<a
+							class="text-link"
+							href="https://homeport-sdk.nexartis.com/api/"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Open Full TypeDoc Docs ↗
+						</a>
+					</div>
+
+					<div class="grid-4">
+						<article class="card">
+							<span class="card__num">01 · Identity</span>
+							<h3 class="card__title"><code>agents</code></h3>
+							<p class="card__desc">Register, search, paginate (`searchAll`), and inspect NANDA Index agent records.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">02 · Workflows</span>
+							<h3 class="card__title"><code>orchestration</code></h3>
+							<p class="card__desc">Build multi-agent DAG pipelines, grant or revoke scoped delegations, and stream runs.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">03 · Attestation</span>
+							<h3 class="card__title"><code>trust</code></h3>
+							<p class="card__desc">Verify Ed25519 keys, certification trials, W3C Verifiable Credentials, and compliance audits.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">04 · Peers</span>
+							<h3 class="card__title"><code>federation</code></h3>
+							<p class="card__desc">Inspect CRDT gossip peers, resolve AgentAddr handles, and query federated network state.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">05 · Events</span>
+							<h3 class="card__title"><code>webhooks</code></h3>
+							<p class="card__desc">Subscribe and verify signed webhook deliveries across certification and run events.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">06 · Workspace</span>
+							<h3 class="card__title"><code>developers</code></h3>
+							<p class="card__desc">Manage API keys, scopes, and sandbox node configuration programmatically.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">07 · Settlement</span>
+							<h3 class="card__title"><code>billing</code></h3>
+							<p class="card__desc">Handle UCP checkouts, multi-currency wallets, invoices, and usage settlement.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">08 · Reference</span>
+							<h3 class="card__title">TypeDoc API Site</h3>
+							<p class="card__desc">Every interface, method overload, and <code>HomeportErrorCode</code> documented live on Nexartis.</p>
+						</article>
+					</div>
+				</div>
+			</section>
+
+			<section class="section" id="runtimes">
+				<div class="container">
+					<div class="section__head">
+						<div>
+							<h2 class="section__title">Production resilience out of the box</h2>
+							<p class="section__lead">
+								Designed for autonomous workloads where identity rotation, network flakiness, and traceable delegation cannot silently drop state.
+							</p>
+						</div>
+					</div>
+
+					<div class="grid-4">
+						<article class="card">
+							<span class="card__num">Transport</span>
+							<h3 class="card__title">Retry + Jitter</h3>
+							<p class="card__desc">Exponential backoff with jitter, configurable timeouts, and caller <code>AbortSignal</code> forwarding.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">Reliability</span>
+							<h3 class="card__title">Circuit Breaker</h3>
+							<p class="card__desc">Automatic half-open recovery, response caching, and concurrent request deduplication.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">Errors</span>
+							<h3 class="card__title">Typed Error Codes</h3>
+							<p class="card__desc"><code>HomeportError</code> exposes enum codes so callers branch on exact failure semantics.</p>
+						</article>
+						<article class="card">
+							<span class="card__num">Telemetry</span>
+							<h3 class="card__title">OpenTelemetry</h3>
+							<p class="card__desc">Zero-overhead W3C trace context propagation across Cloudflare Workers, Node, Bun, and Deno.</p>
+						</article>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="footer">
+			<div class="container footer__inner">
+				<p>
+					@nexartis/homeport-sdk — Apache-2.0 open source by <a href="https://nexartis.com" target="_blank" rel="noopener noreferrer">Nexartis LLC</a> · Trust infrastructure that stays checkable, never merely asserted.
+				</p>
+				<div class="footer__links">
+					<a href="https://github.com/Nexartis/homeport-sdk" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+					<a href="https://homeport-sdk.nexartis.com/api/" target="_blank" rel="noopener noreferrer">TypeDoc API ↗</a>
+					<a href="https://nexartis.github.io/homeport/" target="_blank" rel="noopener noreferrer">Homeport Node ↗</a>
+					<a href="https://nexartis.ai/" target="_blank" rel="noopener noreferrer">Nexartis.ai ↗</a>
+					<a href="https://nexartis.github.io/" target="_blank" rel="noopener noreferrer">All 6 Showcases ↗</a>
+				</div>
+			</div>
+		</footer>
+
+		<script src="./app.js" defer></script>
+	</body>
+</html>
