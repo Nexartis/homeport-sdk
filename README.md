@@ -10,6 +10,7 @@
 [![CI](https://github.com/Nexartis/homeport-sdk/actions/workflows/ci.yml/badge.svg?branch=prod)](https://github.com/Nexartis/homeport-sdk/actions/workflows/ci.yml)
 [![Bundle size](https://img.shields.io/bundlephobia/minzip/%40nexartis%2Fhomeport-sdk?label=min%2Bgzip)](https://bundlephobia.com/package/@nexartis/homeport-sdk)
 [![Provenance](https://img.shields.io/badge/provenance-npmjs-success?logo=npm)](https://docs.npmjs.com/generating-provenance-statements)
+[![Showcase](https://img.shields.io/badge/showcase-nexartis.github.io%2Fhomeport--sdk-0f172a)](https://nexartis.github.io/homeport-sdk/)
 
 > **Official TypeScript SDK for [Homeport](https://github.com/Nexartis/homeport)** — the open-source, self-hostable NANDA node from Nexartis. Register agents, discover peers, score trust, orchestrate DAG workflows, and resolve the NANDA Index from any modern JavaScript runtime.
 
