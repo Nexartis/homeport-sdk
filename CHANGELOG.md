@@ -4,6 +4,18 @@ All notable changes to the Homeport SDK will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Pre-rebrand history for the predecessor package `@nexartis/nexartis-nanda-node-sdk` (≤ 1.3.0) is archived in [`CHANGELOG.pre-homeport.md`](./CHANGELOG.pre-homeport.md).
 
+## [1.3.0](https://github.com/Nexartis/homeport-sdk/compare/v1.2.17...v1.3.0) (2026-12-13)
+
+
+### Features
+
+* **site:** add GitHub Pages showcase for Homeport SDK ([#131](https://github.com/Nexartis/homeport-sdk/issues/131)) ([469413d](https://github.com/Nexartis/homeport-sdk/commit/469413d8984cc9d34fb13e24efbea05ba26d9577))
+
+
+### Bug Fixes
+
+* **site:** render searchAll as inline code ([#133](https://github.com/Nexartis/homeport-sdk/issues/133)) ([c437b4b](https://github.com/Nexartis/homeport-sdk/commit/c437b4bd88075561b7b332d5b672a6fae24cec48))
+
 ## [1.2.17](https://github.com/Nexartis/homeport-sdk/compare/v1.2.16...v1.2.17) (2026-10-17)
 
 
