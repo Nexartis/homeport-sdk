@@ -12,13 +12,25 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",
-    "vitest": "^4.1.11",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
     "wrangler": "^4.103.0"
   },
   "pnpm": {
+    "minimumReleaseAgeExclude": [
+      "@vitest/mocker",
+      "postcss",
+      "sharp",
+      "source-map-js",
+      "undici",
+      "vite",
+      "vitest"
+    ],
     "overrides": {
-      "sharp@<0.35.4": "0.35.4",
-      "undici@>=7.0.0 <7.29.0": "7.29.0",
+      "sharp@<0.35.6": "0.35.6",
+      "source-map-js@>=1.0.0 <1.3.0": "1.3.0",
+      "undici@>=7.0.0 <7.30.5": "7.30.5",
+      "vite@>=7.0.0 <7.3.8": "7.3.8",
       "postcss@<=8.5.22": "8.5.23",
       "nanoid@<3.3.18": "3.3.18"
     }
