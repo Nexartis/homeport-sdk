@@ -15,37 +15,52 @@ reachable until garbage-collected. PR #49 stays closed.
 | `origin/dev` | `@nexartis/homeport-sdk` | `v*.*.*` tag on `dev` whose name equals `v${package.json version}` |
 | `origin/prod` | `@nexartis/homeport-sdk` | git ref only — publish still tags `dev`, never `prod` |
 
-`publish.yml` fails unless the tree’s `package.json` name is
-`@nexartis/homeport-sdk` **and** `GITHUB_REF_NAME == v${version}`.
-`workflow_dispatch` and `prod` pushes are not publish triggers.
+The publisher checks the exact tag, commit, ancestry on `origin/dev`,
+package name, version, registry and provenance setting before running
+project code. A normal tag push still triggers `publish.yml`. Branch
+pushes do not publish directly. Never move, delete or recreate a tag
+to trigger publication.
 
-Do not reuse bare `v1.0.0`–`v1.3.0`. Those are `legacy/*` (nanda line).
+## GitHub Actions and Trusted Publishing
 
-## Preferred path — GitHub Actions + Trusted Publisher
-
-1. Land one PR to `dev`. Full gate: `pnpm run validate`. Human merges.
-2. Tag the **merged** `dev` HEAD (not the feature-branch tip if GitHub
-   made a merge commit):
-
-   ```bash
-   git fetch origin dev --tags
-   git checkout dev
-   git pull --ff-only origin dev
-   git tag -a vX.Y.Z -m "Homeport SDK X.Y.Z"
-   git push origin vX.Y.Z
-   ```
-
-3. That tag is the only `publish.yml` trigger. Watch the run. On
-   success it publishes with `--provenance` and creates the GitHub
-   Release.
-
-4. Verify:
+1. Run `pnpm run validate` and merge the reviewed changes to `dev`.
+2. Review and merge the release-please version PR. Its workflow creates
+   the tag and GitHub Release. [GitHub suppresses the resulting push
+   event](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow),
+   so a separate job with `actions: write` dispatches `publish.yml` on
+   `dev` with the release tag and full commit SHA.
+3. Check **both** runs. Dispatch success only means GitHub accepted
+   the request. The publisher requires the latest stable GitHub Release
+   created by `github-actions[bot]`, a matching manifest, and a tag
+   resolving to the reviewed commit. It checks out that commit, builds,
+   runs tests and size checks, then uses npm OIDC with provenance.
+4. Verify the version, Git commit and provenance in npm and compare them
+   with the GitHub Release and publisher run.
 
    ```bash
-   npm view @nexartis/homeport-sdk version
-   npm view @nexartis/homeport-sdk@X.Y.Z --json
+   npm view @nexartis/homeport-sdk@X.Y.Z version gitHead dist.attestations --json
    gh release view vX.Y.Z --repo Nexartis/homeport-sdk
    ```
+
+### Retry an existing release
+
+Re-run the original publisher run if available. If dispatch was missed,
+verify the tag and release commit independently before dispatching from
+the default branch. The operator needs write access to Actions.
+
+```bash
+gh workflow run publish.yml --repo Nexartis/homeport-sdk --ref dev \
+  -f tag=vX.Y.Z -f expected_sha=FULL_REVIEWED_40_CHARACTER_COMMIT
+```
+
+The dispatch commit must equal the release commit. The only exception
+is recovery of `v1.4.0` at `c57ceebfb2189fe358fce1ff60133e5ee004a23b`.
+Its original workflow did not support dispatch. For this release alone
+the newer `dev` commit may differ only in the two release workflows and
+this runbook. None ship in the npm package. npm's [provenance statement](https://github.com/npm/cli/blob/latest/workspaces/libnpmpublish/lib/provenance.js)
+records the actual workflow `GITHUB_SHA` on `dev`, while npm `gitHead`
+identifies the checked-out release commit. Verify both. If any source
+changed, stop and ship a new reviewed release.
 
 ### Trusted Publisher (required for CI)
 
@@ -59,60 +74,9 @@ Publisher:
 Without this, the job reaches `npm publish --provenance` and fails
 `ENEEDAUTH`.
 
-Do **not** keep a stale `NPM_TOKEN` repo secret. `setup-node` writes
-`NODE_AUTH_TOKEN` into `NPM_CONFIG_USERCONFIG`; a dead token shadows
-OIDC and npm returns **404** on the publish PUT (observed 2026-08-13
-on run `31675079695`). Delete the secret unless it is a current
-Automation token that can publish this package.
-
-`release-please.yml` targets Homeport `dev` once a Homeport `v*.*.*`
-tag already exists on that history (`v1.1.0` is the anchor). Do not
-retarget it in the same PR as a hand version bump.
-
-## Fallback path — local web session (used for 1.1.0)
-
-Use when Trusted Publisher is not configured yet. Local `npm publish`
-cannot sign OIDC provenance (`publishConfig.provenance: true` fails
-without `--provenance=false`). Restore provenance on the next CI
-release after Trusted Publisher is set.
-
-Classic tokens were revoked 2025-12-09. `npm login` now mints a
-**two-hour session** (not a long-lived token). Publishing still
-requires 2FA. `npm publish --auth-type=web` opens the browser and can
-offer **“remember me for 5 minutes”** so a follow-up publish from the
-same IP + session skips the OTP prompt.
-
-In a real terminal (interactive — agents cannot complete the browser
-step):
-
-```bash
-cd /path/to/homeport-sdk
-git fetch origin dev --tags
-git checkout dev
-git pull --ff-only origin dev
-# HEAD must be the tagged commit
-git rev-parse HEAD
-git rev-parse vX.Y.Z^{}
-
-npm login --auth-type=web --registry=https://registry.npmjs.org
-npm whoami --registry=https://registry.npmjs.org
-
-pnpm run validate
-npm pack --dry-run
-
-npm publish --auth-type=web --provenance=false --access public
-```
-
-If you omit `--auth-type=web` on publish, npm returns `EOTP` and
-requires `--otp=<code>`. Do not paste OTPs into agent chat.
-
-Then create the GitHub Release if CI did not:
-
-```bash
-gh release create vX.Y.Z --repo Nexartis/homeport-sdk \
-  --title "vX.Y.Z" --target "$(git rev-parse HEAD)" \
-  --generate-notes --verify-tag
-```
+Keep npm credentials out of the workflow. A stale token can shadow
+OIDC. For authentication errors, check the trusted publisher and job
+permissions before retrying through GitHub Actions.
 
 ## Docs site
 
@@ -141,8 +105,6 @@ curl -sI https://homeport-sdk.nexartis.com/
 - First CI: `ENEEDAUTH` (no Trusted Publisher).
 - After a read-only `NPM_TOKEN` was set: PUT returned **404** (forbidden publish).
 - That repo secret was **deleted** 2026-08-23 so it cannot shadow OIDC.
-- Operator: add Trusted Publisher (`Nexartis/homeport-sdk`, `publish.yml`, environment none). Tag `v1.2.0` already exists — a normal push is a no-op. Retrigger with:
-  `git push origin :refs/tags/v1.2.0 && git push origin refs/tags/v1.2.0`
 
 ## Do not
 
