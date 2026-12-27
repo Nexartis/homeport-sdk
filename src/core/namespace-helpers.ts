@@ -22,7 +22,7 @@ export interface HomeportClientInternals {
 	putJson<T>(path: string, body: unknown, ctx: string): Promise<T>;
 	deleteJson<T>(path: string, ctx: string): Promise<T>;
 	patchJson<T>(path: string, body: unknown, ctx: string): Promise<T>;
-	fetch(url: string, init: RequestInit, context: string, skipBreaker?: boolean): Promise<Response>;
+	fetch(url: string, init: RequestInit, context: string, skipBreaker?: boolean, singleAttempt?: boolean): Promise<Response>;
 	readonly baseUrl: string;
 	readonly logger: HomeportLogger;
 	headers(): Record<string, string>;

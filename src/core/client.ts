@@ -290,7 +290,7 @@ export class HomeportClient {
 	 * Set `skipBreaker` to true for external (A2A) calls that should not
 	 * affect the registry circuit breaker state.
 	 */
-	private async fetch(url: string, init: RequestInit, context: string, skipBreaker = false): Promise<Response> {
+	private async fetch(url: string, init: RequestInit, context: string, skipBreaker = false, singleAttempt = false): Promise<Response> {
 		if (!skipBreaker) this.circuitBreaker.check(url);
 
 		const startTime = Date.now();
@@ -300,7 +300,9 @@ export class HomeportClient {
 			// consistently with request failures (onError, circuit breaker).
 			await this.hooks.beforeRequest?.(url, init);
 
-			const response = await fetchWithRetry(url, init, context, this.retryConfig);
+			// Replaying an external SendMessage after a lost reply could create a second task.
+			const retry = singleAttempt ? { ...this.retryConfig, maxRetries: 0 } : this.retryConfig;
+			const response = await fetchWithRetry(url, init, context, retry);
 			const durationMs = Date.now() - startTime;
 
 			const isSSE = isStreamingRequest(init);

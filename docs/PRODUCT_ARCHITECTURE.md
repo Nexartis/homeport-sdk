@@ -46,6 +46,12 @@ flowchart LR
   Docs[TypeDoc docs site] --> Developer
 ```
 
+## Public A2A 1.0 peers
+
+`federation.searchAgents` uses KnowYourModel's public, stateless `agent-discovery` skill. `federation.sendMessage` handles public text skills. Both check the origin's card against an application-approved HTTPS endpoint before each `SendMessage`. They require JSON-RPC version 2.0 with the `A2A-Version: 1.0` header. They bypass the registry response cache and circuit breaker, omit credentials and disable redirects and retries. Applications that add credentials in request hooks must restrict those hooks to their own trusted routes.
+
+A task reply exposes `getTask()` and `cancelTask()` for its original endpoint, task ID and context. A reconnect can inspect the same task while the handle remains in memory. The SDK keeps no durable task store. Discovery errors, invalid responses and RPC errors are typed separately from successful empty result sets.
+
 ## Delegation surface and A2A envelope (stability contract)
 
 Scoped delegation grants (Voice-First 1.0 T1) are dispatched over the A2A JSON-RPC envelope, not a REST route. The SDK owns the wire helper (`_sendDelegationAction`) and exposes three methods on `client.orchestration`:
@@ -59,7 +65,7 @@ Contract points:
 1. Task delegation via `POST /api/orchestration/delegate` (existing) remains supported for coarse task hand-off; the new scoped-grant surface is for authority delegation with PUH provenance.
 2. Parent/child invariants are enforced server-side by the Homeport node: `granted_scope` MUST be a subset of the parent's, `expires_at` MUST NOT exceed the parent's, and `revocable` cannot flip `true → false` between parent and child. Revocation cascades.
 3. Types (`DelegationGrantRequest`, `DelegationGrantResult`, `DelegationRevokeRequest`, `DelegationRevokeResult`, `DelegationCheckResult`) are additive-only within the 1.x line; consumers must ignore unknown response fields.
-4. The envelope shape follows A2A v1.0 JSON-RPC with PascalCase method names; body wrapping/unwrapping is handled by the SDK.
+4. Homeport's custom JSON-RPC actions use a JSON payload in a text part. The SDK wraps and unwraps the delegation envelope separately from public A2A 1.0 calls.
 5. Authorization: Homeport requires the caller to be the delegator (or hold `operator`/`admin` scope). Passing a mismatched `granted_by_did` returns JSON-RPC error `-32001`. Off-domain A2A calls strip host/authorization headers per the existing envelope helper.
 
 ## Visibility lifecycle + agent metadata (Sprint D)

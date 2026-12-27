@@ -1146,8 +1146,8 @@ describe('HomeportClient', () => {
 			const client = new HomeportClient(BASE_CONFIG);
 			const result = await client.federation.sendA2ARequest({
 				target_agent_id: 'agent-xyz',
-				method: 'tasks/send',
-				params: { message: { role: 'user', parts: [{ type: 'text', text: 'Hello' }] } }
+				method: 'observer.health',
+				params: { message: { parts: [{ text: JSON.stringify({ action: 'observer.health', agent_id: 'agent-xyz' }) }] } }
 			});
 
 			expect(result.result).toEqual({ status: 'ok' });
@@ -1165,7 +1165,8 @@ describe('HomeportClient', () => {
 			const result = await client.federation.sendA2ARequest({
 				target_agent_id: 'agent-xyz',
 				target_url: 'https://direct.example.com/rpc',
-				method: 'tasks/send'
+				method: 'observer.health',
+				params: { message: { parts: [{ text: JSON.stringify({ action: 'observer.health', agent_id: 'agent-xyz' }) }] } }
 			});
 
 			expect(result.result).toEqual({ done: true });
