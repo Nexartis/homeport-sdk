@@ -1,63 +1,46 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Example — Agent-to-Agent (A2A) JSON-RPC routing with trace propagation.
- *
- * Demonstrates:
- *   1. `client.orchestration.routeRequest` — best-match agent resolution by skill + trust.
- *   2. `client.federation.sendA2ARequest`  — JSON-RPC over A2A with auto-discovery.
- *   3. `traceContext` constructor option   — W3C traceparent propagation on every call.
- *
- * Run:
- *   HOMEPORT_API_KEY=... npx tsx examples/a2a-routing.ts
- *
- * Requires Node 20+, Bun, or Deno with `fetch`.
+ * Run with a trusted, exact HTTPS endpoint. See examples/README.md.
+ * Public peers receive no registry API key.
  */
-
-import { HomeportClient } from '@nexartis/homeport-sdk';
-
-const client = new HomeportClient({
-	baseUrl: 'https://homeport.example.com',
-	apiKey: process.env.HOMEPORT_API_KEY,
-	verbose: true,
-	// OpenTelemetry trace propagation
-	traceContext: {
-		traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01'
-	}
-});
+import { A2AError, HomeportClient } from '@nexartis/homeport-sdk';
 
 async function main() {
-	// 1. Route a request to the best-matching agent
-	const route = await client.orchestration.routeRequest({
-		skill: 'code-review',
-		min_trust: 0.85,
-		strategy: 'best-match'
-	});
-	console.log('🎯 Routed to:', route.targetAgent.agent_id);
-	console.log('   Score:', route.score);
-	console.log('   Protocol:', route.protocol);
+	const [command, endpoint, input, ...flags] = process.argv.slice(2);
+	if (!endpoint || !input || !['search', 'task'].includes(command)) {
+		throw new Error('Expected search <registry-endpoint> <query> or task <peer-endpoint> <skill>');
+	}
+	const client = new HomeportClient({ baseUrl: new URL(endpoint).origin });
 
-	// 2. Send an A2A JSON-RPC request (auto-discovers agent URL)
-	const response = await client.federation.sendA2ARequest({
-		target_agent_id: route.targetAgent.agent_id,
-		method: 'tasks/send',
-		params: {
-			message: {
-				role: 'user',
-				parts: [{ type: 'text', text: 'Review this pull request for security issues' }]
-			}
-		}
-	});
-	console.log('📨 A2A Response:', JSON.stringify(response.result, null, 2));
+	if (command === 'search') {
+		const result = await client.federation.searchAgents(endpoint, input);
+		console.log('Matching records', result.total);
+		return;
+	}
 
-	// 3. Send A2A request directly to a known URL (skips discovery)
-	const directResponse = await client.federation.sendA2ARequest({
-		target_agent_id: 'known-agent',
-		target_url: 'https://agent.example.com/a2a',
-		method: 'tasks/get',
-		params: { id: 'task-123' }
+	// Only use a task peer authorized to run this sample. A registry hit is metadata.
+	const reply = await client.federation.sendMessage({
+		endpoint, skill: input, text: 'Preview a sample', returnImmediately: true
 	});
-	console.log('📬 Direct response:', directResponse.result);
+	if ('message' in reply) {
+		console.log('Received a stateless reply');
+		return;
+	}
+
+	// Inspect the original task after a reconnect. Never resend the original message.
+	let current = await reply.getTask();
+	if (flags.includes('--cancel') && current.status.state === 'TASK_STATE_WORKING') {
+		current = await reply.cancelTask();
+	}
+	if (flags.includes('--replay')) current = await reply.getTask();
+	console.log('Task state', current.status.state);
 }
 
-main().catch(console.error);
-
+await main().catch(error => {
+	if (error instanceof A2AError) {
+		console.error('A2A request failed', error.reason, error.rpcCode ?? error.statusCode ?? '');
+	} else {
+		console.error('Check the command and trusted endpoint in examples/README.md');
+	}
+	process.exitCode = 1;
+});

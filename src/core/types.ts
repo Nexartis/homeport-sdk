@@ -338,7 +338,7 @@ export interface SendA2ARequestParams {
 	target_agent_id: string;
 	/** Optional direct URL — skips agent lookup if provided. */
 	target_url?: string;
-	/** JSON-RPC method name (e.g. 'tasks/send', 'tasks/sendSubscribe'). */
+	/** Caller-defined JSON-RPC method. Use federation.sendMessage for A2A 1.0 tasks. */
 	method: string;
 	/** JSON-RPC params payload. */
 	params?: Record<string, unknown>;

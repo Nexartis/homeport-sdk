@@ -9,6 +9,9 @@
 // Client
 export { HomeportClient, SDK_VERSION } from './client.js';
 
+export { A2AError } from './a2a.js';
+export type { A2AErrorReason, A2AMessageRequest, A2AReply, A2ASearchResult, A2ATask } from './a2a.js';
+
 // Namespace classes
 export {
 	AgentsNamespace,

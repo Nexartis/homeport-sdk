@@ -16,6 +16,7 @@ import type {
 } from '../types.js';
 import { HomeportError, HomeportErrorCode } from '../errors.js';
 import { generateRequestId, parseSSEStream } from '../sse.js';
+import { searchAgents, sendMessage, type A2AMessageRequest, type A2AReply, type A2ASearchResult } from '../a2a.js';
 
 export class FederationNamespace {
 	/** @internal */
@@ -36,9 +37,21 @@ export class FederationNamespace {
 		return this._client.getJson('/federation/agents', 'federation.getAgents');
 	}
 
+	/** Search a public KnowYourModel registry via its advertised agent-discovery skill.
+	 * Supply a trusted, exact HTTPS JSON-RPC endpoint. Search hits are metadata only. */
+	async searchAgents(endpoint: string, query: string): Promise<A2ASearchResult> {
+		return searchAgents(this._client, endpoint, query);
+	}
+
+	/** Send one text message to an advertised public A2A 1.0 skill.
+	 * Task operations are available only when the peer returns a task. */
+	async sendMessage(request: A2AMessageRequest): Promise<A2AReply> {
+		return sendMessage(this._client, request);
+	}
+
 	/**
-	 * Send an A2A JSON-RPC request to a target agent.
-	 * Auto-discovers the agent URL via lookupAgent() if target_url is not provided.
+	 * Low-level, caller-defined JSON-RPC transport. Registry lookup resolves a URL only.
+	 * Use sendMessage or searchAgents for validated A2A 1.0 discovery and dispatch.
 	 */
 	async sendA2ARequest(params: SendA2ARequestParams): Promise<A2AResponse> {
 		let targetUrl = params.target_url;

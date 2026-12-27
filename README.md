@@ -138,12 +138,25 @@ All methods live on namespaces under the client. The direct methods on `Homeport
 | `client.agents`        | Register, update, delete, lookup, search, list, version, deprecate, tombstone. Includes `searchAll` / `listAll` async iterators. |
 | `client.orchestration` | Create / update / run / cancel DAG workflows; intelligent routing; pattern + delegation + conflict management; index diff + subscribe. Includes scoped delegation grants — `grantDelegation`, `revokeDelegation`, `checkDelegation` — dispatched over the A2A JSON-RPC envelope with PUH proofs and cascading revocation. |
 | `client.trust`         | Lean-Index resolution, trust scores, frameworks, behaviour analytics, compliance scans, trust-graph + path queries, `getBadges`. |
-| `client.federation`    | Peer discovery, gossip status, federated agent listing, A2A JSON-RPC. |
+| `client.federation`    | Peer discovery, gossip status, federated agent listing, public A2A registry search and task calls. |
 | `client.webhooks`      | CRUD for subscriptions (create returns a signing `secret`). |
 | `client.developers`    | API-key lifecycle + developer earnings. |
 | `client.billing`       | Subscriptions, invoices, checkout sessions, NP-payment verification. |
 
 Full generated reference (every type, every method, every example) is hosted at **<https://homeport-sdk.nexartis.com>**.
+
+### Public A2A peers
+
+Supply an exact HTTPS JSON-RPC endpoint from trusted configuration. Each new message checks the peer's `/.well-known/agent-card.json` for that URL, A2A 1.0 JSON-RPC, the requested skill and matching media types. The SDK sends no Homeport API key and follows no redirects.
+
+```ts
+const page = await homeport.federation.searchAgents(registryEndpoint, 'planning');
+console.log(page.total);
+```
+
+KnowYourModel's `agent-discovery` skill accepts the structured `search_agents` operation. Zero matches is a successful reply. A failed request throws `A2AError`. Its `reason` distinguishes `missing`, `withdrawn`, `not-callable` (including redacted cards), `transport`, `invalid-response` and `rpc`. Check `rpcCode` for a remote JSON-RPC error.
+
+Search hits are metadata. For a separately trusted text skill, `federation.sendMessage({ endpoint, skill, text })` returns a message or a task. Only task replies expose `getTask()` and `cancelTask()`. They keep the original peer and task identity in memory. The SDK never automatically resubmits these requests. Homeport's custom delegation calls and low-level `sendA2ARequest` remain separate.
 
 ## Migrating from `@nexartis/nexartis-nanda-node-sdk`
 
@@ -190,7 +203,7 @@ Runnable examples live in the [`examples/`](./examples/README.md) directory:
 
 - [`register-and-discover.ts`](./examples/register-and-discover.ts) — registry lifecycle + pagination.
 - [`orchestrate-workflow.ts`](./examples/orchestrate-workflow.ts) — DAG create + run + status.
-- [`a2a-routing.ts`](./examples/a2a-routing.ts) — A2A JSON-RPC with trace propagation.
+- [`a2a-routing.ts`](./examples/a2a-routing.ts) — public A2A registry search, text messages and task recovery.
 - [`health-monitoring.ts`](./examples/health-monitoring.ts) — hooks, circuit breaker, deep health.
 - [`workers-agent/`](./examples/workers-agent/README.md) — Cloudflare Workers consumer.
 
