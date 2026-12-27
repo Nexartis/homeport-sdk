@@ -4,6 +4,13 @@ All notable changes to the Homeport SDK will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Pre-rebrand history for the predecessor package `@nexartis/nexartis-nanda-node-sdk` (≤ 1.3.0) is archived in [`CHANGELOG.pre-homeport.md`](./CHANGELOG.pre-homeport.md).
 
+## [1.4.0](https://github.com/Nexartis/homeport-sdk/compare/v1.3.0...v1.4.0) (2026-12-27)
+
+
+### Features
+
+* support standard A2A discovery and task handling ([#142](https://github.com/Nexartis/homeport-sdk/issues/142)) ([02fd0db](https://github.com/Nexartis/homeport-sdk/commit/02fd0db1f54d224f83c220b30901cae98cdde926))
+
 ## [1.3.0](https://github.com/Nexartis/homeport-sdk/compare/v1.2.17...v1.3.0) (2026-12-13)
 
 
