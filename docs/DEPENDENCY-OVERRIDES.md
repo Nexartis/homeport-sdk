@@ -38,6 +38,12 @@ above still bind.
 | `'undici@>=7.0.0 <7.29.0': 7.29.0` | security (selector) | Dependabot undici 7.x advisory (1 high + mediums) | delete when `pnpm audit` stays clean after removal |
 | `'postcss@<=8.5.22': 8.5.23` | security (selector) | Dependabot postcss advisory (<=8.5.22) | delete when `pnpm audit` stays clean after removal |
 | `'nanoid@<3.3.18': 3.3.18` | security (selector) | nanoid 3.3.16 high (transitive via postcss), surfaced by the isolated typedoc-site audit 2026-09-10 | delete when `pnpm audit` stays clean after removal |
+| `'ws@>=8.0.0 <8.23.4': '^8.23.4'` | security (selector) | Dependabot `ws` advisories (GHSA-25qv-j4h4-x525, GHSA-w7p6-25gg-jppr, `>=8.0.0 <8.23.4`) on `typedoc-site/pnpm-lock.yaml`; bounded to `^8.23.4` (`8.x`) | delete when `pnpm audit` stays clean after removal |
+
+The 7 stale third-party `minimumReleaseAgeExclude` entries in
+`typedoc-site/package.json` (`@vitest/mocker`, `postcss`, `sharp`,
+`source-map-js`, `undici`, `vite`, `vitest`) have been removed because all
+locked dependencies clear the 7-day quarantine cleanly online.
 
 Audit result after this block: 9 vulnerabilities (4 high, 5 moderate) → 0
 (isolated-lockfile audit; tests 6/6 vitest + 3/3 playwright + frozen install
