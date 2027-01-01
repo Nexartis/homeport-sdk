@@ -1,16 +1,6 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - '@nexartis/*'
-  - '@vitest/mocker'
-  - brace-expansion
-  - linkify-it
-  - markdown-it
-  - postcss
-  - sharp
-  - source-map-js
-  - undici
-  - vite
-  - vitest
 
 overrides:
   'brace-expansion@>=3.0.0 <5.1.4': 5.1.4
