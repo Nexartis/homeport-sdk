@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - dev
+      - prod
 
 # Least-privilege default for GITHUB_TOKEN (CodeQL advisory).
 permissions:
