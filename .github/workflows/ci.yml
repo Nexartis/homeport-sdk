@@ -5,15 +5,19 @@ on:
   push:
     branches:
       - dev
-      - prod
 
 # Least-privilege default for GITHUB_TOKEN (CodeQL advisory).
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
